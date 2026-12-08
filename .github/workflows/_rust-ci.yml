@@ -1,0 +1,17 @@
+name: Reusable Rust CI
+on:
+  workflow_call:
+    inputs:
+      working-directory: { type: string, default: '.' }
+jobs:
+  check-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { cache-on-failure: true, workspaces: "${{ inputs.working-directory }}" }
+      - run: cargo check --tests --workspace
+        working-directory: ${{ inputs.working-directory }}
+      - run: cargo test --workspace
+        working-directory: ${{ inputs.working-directory }}
